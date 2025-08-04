@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mining Clicker Game 3.0</title>
+  <style>
+    body {
+      text-align: center;
+      background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+      color: white;
+      font-family: 'Arial', sans-serif;
+      overflow: hidden;
+    }
+    h1 { margin-top: 20px; }
+    #coins, #level {
+      font-size: 22px;
+      margin: 10px;
+    }
+    button {
+      padding: 15px 30px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background-color: gold;
+      color: black;
+      font-weight: bold;
+      transition: transform 0.1s;
+    }
+    button:hover {
+      background-color: orange;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    #mineral {
+      width: 150px;
+      margin-top: 20px;
+      animation: pulse 1s infinite alternate;
+      cursor: pointer;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+    .coin {
+      position: absolute;
+      width: 30px;
+      animation: fall 2s linear forwards;
+    }
+    @keyframes fall {
+      from { top: 0; opacity: 1; }
+      to { top: 100vh; opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>⛏️ Mining Clicker Game 3.0</h1>
+  <div id="coins">Coins: 0</div>
+  <div id="level">Level: 1 | XP: 0/10</div>
+  
+  <img id="mineral" src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Mineral" onclick="mine()">
+  
+  <br>
+  <button onclick="buyUpgrade()">Buy Upgrade (10 coins)</button>
+
+  <audio id="sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+
+  <script>
+    let coins = 0;
+    let coinsPerClick = 1;
+    let xp = 0;
+    let level = 1;
+    let xpNeeded = 10;
+
+    function updateScreen() {
+      document.getElementById("coins").innerText = "Coins: " + coins;
+      document.getElementById("level").innerText = 
+        "Level: " + level + " | XP: " + xp + "/" + xpNeeded;
+    }
+
+    function mine() {
+      coins += coinsPerClick;
+      xp += 1;
+      document.getElementById("sound").play();
+      createFallingCoin();
+
+      if (xp >= xpNeeded) {
+        level++;
+        xp = 0;
+        xpNeeded = Math.floor(xpNeeded * 1.5);
+        alert("✨ You leveled up to Level " + level + "!");
+        changeMineral();
+      }
+
+      updateScreen();
+    }
+
+    function buyUpgrade() {
+      if (coins >= 10) {
+        coins -= 10;
+        coinsPerClick++;
+        alert("Upgrade purchased! You now earn " + coinsPerClick + " per click!");
+        updateScreen();
+      } else {
+        alert("You need 10 coins to buy an upgrade!");
+      }
+    }
+
+    function createFallingCoin() {
+      const coin = document.createElement("img");
+      coin.src = "https://pbs.twimg.com/profile_images/1927690030455341057/pAFgpio-_400x400.jpg";
+      coin.className = "coin";
+      coin.style.left = Math.random() * window.innerWidth + "px";
+      document.body.appendChild(coin);
+      setTimeout(() => coin.remove(), 2000);
+    }
+
+    function changeMineral() {
+      const mineral = document.getElementById("mineral");
+      const images = [
+        "https://cdn-icons-png.flaticon.com/512/616/616408.png", // Stone
+        "https://cdn-icons-png.flaticon.com/512/427/427735.png", // Gold
+        "https://cdn-icons-png.flaticon.com/512/616/616430.png", // Diamond
+        "https://cdn-icons-png.flaticon.com/512/523/523442.png"  // Rare crystal
+      ];
+      let index = (level-1) % images.length;
+      mineral.src = images[index];
+    }
+
+    updateScreen();
+  </script>
+</body>
+</html>
